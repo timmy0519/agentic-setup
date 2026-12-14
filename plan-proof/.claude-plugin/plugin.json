@@ -1,0 +1,5 @@
+{
+  "name": "plan-proof",
+  "description": "Plan & Proof pages: an agent shows its plan for Go and its proof for Accept on one host-agnostic HTML page. Data file + schema + lint + renderer, kind templates, per-stage routine checks with script version stamps, a cold-reader agent, and design.md with the 9 principles to keep when adapting (plus 1 suggested extension).",
+  "version": "0.1.0"
+}

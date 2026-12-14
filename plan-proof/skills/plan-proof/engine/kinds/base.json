@@ -1,0 +1,33 @@
+{
+ "name": "task",
+ "comes_with": [
+  "Each plan item says how you will see that it works",
+  "The plan says what could not be checked"
+ ],
+ "questions": [
+  "Asked only when the agent cannot find the answer, the answer changes the work, and a wrong guess is costly",
+  "Otherwise the agent assumes, and says what it assumed",
+  "Every question comes with the context to decide and a suggestion picked for that case"
+ ],
+ "decisions": [],
+ "beyond": [
+  {
+   "when": "This change made something worse, it is easy to fix and the direction holds",
+   "then": "Fix it"
+  }
+ ],
+ "out_of_scope": [
+  {
+   "when": "Anything this change did not make worse",
+   "then": "Leave it, say why"
+  }
+ ],
+ "routine": [
+  "Cold read",
+  "Fact check"
+ ],
+ "plan_routine": [
+  "Cold read",
+  "Fact check"
+ ]
+}

@@ -1,0 +1,33 @@
+{
+ "name": "code change",
+ "comes_with": [
+  "The change is shown as a diff at acceptance",
+  "Existing behaviour that the change touches still works, and the page says how that was checked"
+ ],
+ "decisions": [
+  {
+   "id": "new-dependency",
+   "decision": "Add a new dependency",
+   "fallback": "No, use what the project already has"
+  },
+  {
+   "id": "public-interface",
+   "decision": "Change something other code or people already rely on (an option, an output format, an API)",
+   "fallback": "No, add beside it and leave the old one working"
+  }
+ ],
+ "routine": [
+  "Tests pass",
+  "The change run once by hand"
+ ],
+ "beyond": [],
+ "out_of_scope": [],
+ "packs": [
+  {
+   "id": "comparison",
+   "name": "Comparison checks",
+   "when": "The task picks between options or ends in a recommendation",
+   "where": "packs/comparison.md"
+  }
+ ]
+}

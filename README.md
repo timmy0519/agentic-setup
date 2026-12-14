@@ -1,14 +1,15 @@
 # agentic-setup plugin marketplace
 
-A Claude Code plugin marketplace: three composable plugins for spec/design/task quality gating, generative red-team review, and AC-oriented workflow & agent-team progress tracking.
+A Claude Code plugin marketplace: four composable plugins for spec/design/task quality gating, generative red-team review, AC-oriented workflow & agent-team progress tracking, and Plan & Proof review pages.
 
-## The three plugins
+## The four plugins
 
 | Plugin | What it ships | Standalone? |
 |--------|---------------|-------------|
 | **adversarial-review** | Generative Mode-2 red-team review of any artifact (spec/design/code/doc). Extracts stated intent, spawns 1-3 grounded critic lenses (Skeptic / Architect / Minimalist), runs a refute pass, and synthesizes a severity-rated **advisory soft-gate** report — it surfaces concerns, never auto-blocks. Skill + lens references + the `adversarial-reviewer` critic agent. | Yes — no plugin dependencies |
 | **verify-suite** | The verification engine and its **durable acceptance-criteria rule-pack** (the AC library under `skills/verify/rules/`), the `verify-*` review-skill family (`verify-spec`, `verify-requirements`, `verify-design`, `verify-task`, `verify-note`, `verify-format`, `verify-content`), and the `artifact-flow` task-class router. Includes a `PreToolUse` Write/Edit hook that injects the applicable rule manifest before a file write. | No — **depends on `adversarial-review`** |
 | **workflow-tracking** | AC-oriented progress tracking for multi-step workflows and agent teams: the **task-tool MCP** server (workflow state machines, append-only history, ACs, resumable sessions), a `workflow-tracking` guidance skill (when to use task-tool vs the native task list), and a non-blocking `advance` nudge hook that reminds you to record review evidence at gate checkpoints. | Yes |
+| **plan-proof** | The agent's plan (for Go) and proof (for Accept) on one host-agnostic HTML page: data file + schema + lint + renderer, kind templates, per-stage routine checks stamped by script, a `cold-reader` agent, and `design.md` with the 9 principles to keep when adapting (plus 1 suggested extension). Its sample Comparison pack names adversarial-review as a soft coupling. | Yes |
 
 ## Dependency and coupling edges
 
@@ -42,6 +43,7 @@ Neither soft edge is required for either plugin to function.
 /plugin install adversarial-review
 /plugin install verify-suite        # pulls in adversarial-review via its declared dependency
 /plugin install workflow-tracking
+/plugin install plan-proof
 ```
 
 `${CLAUDE_PLUGIN_ROOT}` resolves bundled paths inside each plugin's manifests, hooks, and MCP at install time.

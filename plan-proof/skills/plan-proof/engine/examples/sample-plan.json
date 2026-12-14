@@ -1,0 +1,71 @@
+{
+ "id": "sample-dry-run",
+ "title": "Preview before cleanup",
+ "goal": "Before the cleanup command deletes anything, you can see exactly what it would delete, so a wrong pattern costs nothing.",
+ "kind": "code-change",
+ "must_work": [
+  {
+   "text": "A preview lists every file the cleanup would delete, and deletes nothing",
+   "quote": "I want to see what it would remove before it removes it",
+   "proof_plan": "The preview run on a test folder, then the folder listing showing every file still there."
+  },
+  {
+   "text": "The list matches what a real run then deletes",
+   "why": "A preview that differs from the real run is worse than none: you would trust it. No test checks this today.",
+   "proof_plan": "Preview list and real-run list side by side on the same folder, identical."
+  },
+  {
+   "text": "Running cleanup without the preview behaves as before",
+   "why": "Scripts already call the command; a change to its default would break them silently.",
+   "proof_plan": "The existing tests, unchanged, passing."
+  }
+ ],
+ "out_of_scope": [
+  {
+   "text": "Undo for files already deleted",
+   "why": "Not asked for, and the preview removes most of the need."
+  }
+ ],
+ "packs_not_needed": [
+  {
+   "id": "comparison",
+   "why": "Nothing is being chosen between: the one design is a preview flag on the existing command."
+  }
+ ],
+ "notes": [
+  {
+   "id": "flag-name",
+   "anchor": [
+    "must_work.0"
+   ],
+   "ask": "Name the preview --dry-run, the name most command-line tools use?",
+   "reason": "only-you-can-judge",
+   "detail": "The command has no preview today, so any name is new. --dry-run is the common name; --preview reads plainer but people would have to learn it.",
+   "options": [
+    "--dry-run",
+    "--preview"
+   ]
+  },
+  {
+   "id": "output",
+   "anchor": [
+    "must_work.1"
+   ],
+   "ask": "Print one file per line, so the list can be piped into other tools?",
+   "reason": "changes-what-you-asked",
+   "detail": "One per line works with grep and wc. A table with sizes reads better by eye but is harder to reuse.",
+   "options": [
+    "One per line",
+    "Table with sizes"
+   ],
+   "view": {
+    "label": "Both, on a small folder",
+    "height": 120,
+    "html": "<div style=\"display:grid;grid-template-columns:1fr 1fr;gap:8px\"><pre style=\"background:var(--fill);border-radius:8px;padding:8px 10px;margin:0\">logs/a.log\nlogs/b.log\ntmp/x.bin</pre><pre style=\"background:var(--fill);border-radius:8px;padding:8px 10px;margin:0\">FILE        SIZE\nlogs/a.log  2 KB\nlogs/b.log  9 KB\ntmp/x.bin   1 MB</pre></div>"
+   }
+  }
+ ],
+ "assumed": [
+  "The preview prints to the screen and does not write a file (the usual answer for a one-off check)."
+ ]
+}

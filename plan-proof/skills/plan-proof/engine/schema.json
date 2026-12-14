@@ -1,0 +1,353 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Plan & Proof page",
+ "description": "What the agent fills in. Everything else on the page (labels, counts, status, carets, the list of notes) is drawn by the renderer.",
+ "type": "object",
+ "required": [
+  "id",
+  "title",
+  "goal",
+  "kind"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z0-9-]+$"
+  },
+  "title": {
+   "type": "string",
+   "maxLength": 80
+  },
+  "goal": {
+   "type": "string",
+   "maxLength": 300
+  },
+  "kind": {
+   "type": "string",
+   "description": "Names a file in kinds/. It supplies the routine checks, the usual beyond-the-ticket and out-of-scope lines, and the rule packs this kind of task suggests."
+  },
+  "routine_run": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "Legacy: names of routine checks typed by the agent. Once check.py has stamped a plan, only stamps count; prefer check.py."
+  },
+  "must_work": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "$ref": "#/$defs/item"
+   }
+  },
+  "beyond": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/extra"
+   }
+  },
+  "out_of_scope": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/extra"
+   }
+  },
+  "cant_check": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "notes": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/note"
+   }
+  },
+  "assumed": {
+   "type": "array",
+   "items": {
+    "type": "string",
+    "maxLength": 160
+   },
+   "description": "What the agent settled itself and did not ask, one line each, said so the user can object."
+  },
+  "sections": {
+   "type": "array",
+   "description": "Only for the page of a kind of task: lists to read. Written by kindpage.py from the template, not by hand.",
+   "items": {
+    "type": "object",
+    "required": [
+     "head",
+     "items"
+    ],
+    "properties": {
+     "head": {
+      "type": "string"
+     },
+     "sub": {
+      "type": "string"
+     },
+     "items": {
+      "type": "array"
+     }
+    }
+   }
+  },
+  "kind_changes": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "Changes to what the kind of task comes with, for this task only. The template is a starting point; the plan decides.",
+   "properties": {
+    "without": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Usual requirements or routine checks left out on this task, by their exact text."
+    },
+    "also": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Standing requirements added for this task."
+    },
+    "also_checks": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "description": "Routine checks added for this task only. For checks that would also apply to other tasks, attach a rule pack in packs instead."
+    }
+   }
+  },
+  "packs": {
+   "type": "array",
+   "description": "Rule packs attached to this task. A rule pack is a named set of checks kept in one place (a skill or a file) and reused across tasks, e.g. checks for a task that adds or changes a metric. Use a pack, not kind_changes.also_checks, whenever the same checks would apply to another task. Each attached pack counts as one routine check under its name: run it, stamp it with check.py, and say in a proof what it found. Give the id of a pack the kind suggests, or an object for one found elsewhere (look through the available skills first, then the rule files).",
+   "items": {
+    "oneOf": [
+     {
+      "type": "string",
+      "description": "The id of a pack the kind's template suggests."
+     },
+     {
+      "type": "object",
+      "required": [
+       "id",
+       "name",
+       "where"
+      ],
+      "additionalProperties": false,
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+       },
+       "name": {
+        "type": "string",
+        "maxLength": 40
+       },
+       "where": {
+        "type": "string",
+        "description": "skill:<name> or a file path, in any format. Keep a pack where it loads on demand (a skill, or a file opened only when the pack is attached), not in a file that loads into every session such as CLAUDE.md or .claude/rules/. A file must exist. A skill name is looked up in the skill folders; if it is not found the check warns, so confirm the name."
+       },
+       "why": {
+        "type": "string",
+        "maxLength": 160,
+        "description": "Why this task needs it."
+       }
+      }
+     }
+    ]
+   }
+  },
+  "packs_not_needed": {
+   "type": "array",
+   "description": "Packs the kind suggests that do not apply to this task, each with the reason. Every suggested pack must appear here or in packs: saying nothing is not a decision. The reason is shown to the user under 'Assumed, not asked', so name what about this task makes the pack not apply.",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "why"
+    ],
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "why": {
+      "type": "string",
+      "maxLength": 160
+     }
+    }
+   }
+  },
+  "plan_checks_run": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "description": "Checks from the template's plan_routine that have run on this plan page itself, before it was shown. A plan page without them is refused (render --draft writes one for the cold reader)."
+  }
+ },
+ "$defs": {
+  "view": {
+   "type": "object",
+   "required": [
+    "label",
+    "html"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "label": {
+     "type": "string",
+     "maxLength": 40,
+     "description": "Names what the view holds, e.g. Before and after."
+    },
+    "html": {
+     "type": "string",
+     "description": "The agent's own HTML for this slot only."
+    },
+    "height": {
+     "type": "integer",
+     "minimum": 40,
+     "maximum": 600,
+     "description": "Space to reserve, in px."
+    }
+   }
+  },
+  "proof": {
+   "type": "object",
+   "required": [
+    "text"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "text": {
+     "type": "string"
+    },
+    "view": {
+     "$ref": "#/$defs/view"
+    }
+   }
+  },
+  "item": {
+   "type": "object",
+   "required": [
+    "text"
+   ],
+   "additionalProperties": false,
+   "description": "One thing the user gets, said the way they would say it (what they see or can do), not how it is built. text is the headline; detail is for what the headline cannot hold. Give quote (the user's own words) or why (the agent's reason for adding it); the page labels the item from that and shows it on demand.",
+   "properties": {
+    "text": {
+     "type": "string",
+     "maxLength": 80
+    },
+    "detail": {
+     "type": "string",
+     "maxLength": 240
+    },
+    "quote": {
+     "type": "string"
+    },
+    "why": {
+     "type": "string"
+    },
+    "proof_plan": {
+     "type": "string"
+    },
+    "proof": {
+     "$ref": "#/$defs/proof"
+    }
+   }
+  },
+  "extra": {
+   "type": "object",
+   "required": [
+    "text",
+    "why"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "text": {
+     "type": "string"
+    },
+    "why": {
+     "type": "string"
+    },
+    "proof": {
+     "$ref": "#/$defs/proof"
+    }
+   }
+  },
+  "note": {
+   "type": "object",
+   "required": [
+    "id",
+    "anchor",
+    "ask",
+    "reason",
+    "detail",
+    "options"
+   ],
+   "additionalProperties": false,
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^[a-z0-9-]+$"
+    },
+    "anchor": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "string"
+     },
+     "description": "must_work.0, beyond.1, out_of_scope.0, or plan for the whole page."
+    },
+    "ask": {
+     "type": "string",
+     "maxLength": 110
+    },
+    "reason": {
+     "enum": [
+      "changes-what-you-asked",
+      "only-you-can-judge",
+      "usual-for-this-kind",
+      "you-asked",
+      "cant-be-checked",
+      "changes-saved-routine"
+     ]
+    },
+    "detail": {
+     "type": "string",
+     "maxLength": 160,
+     "description": "The context the user needs to decide this, for this task. Required."
+    },
+    "options": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 3,
+     "items": {
+      "type": "string",
+      "maxLength": 40
+     },
+     "description": "The agent's pick goes first."
+    },
+    "view": {
+     "$ref": "#/$defs/view"
+    },
+    "decision": {
+     "type": "string",
+     "description": "When the question is one this kind of task always leaves to the user: its id in the template. The wording, context and suggestion are still written for this task."
+    },
+    "pick_why": {
+     "type": "string",
+     "maxLength": 200,
+     "description": "Why the first option is suggested here. Needed when it differs from the template's usual answer."
+    }
+   }
+  }
+ }
+}

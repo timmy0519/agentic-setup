@@ -1,0 +1,196 @@
+<title>__TITLE__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one reading column. The document is plain; a note opens at its anchor; a small tab at the right edge lists what needs you. */
+:root{
+  --bg:#F2F2F7; --card:#FFFFFF; --fg:#1C1C1E; --sec:#6E6E73; --line:#D9D9DE; --fill:#F2F2F7;
+  --tint:#E1EDFE; --accent:#0060DF; --on-accent:#FFFFFF; --btn:#E5E5EA; --warn:#C76A00; --ok:#1B7A36;
+  --shadow:0 6px 20px rgba(0,0,0,.16),0 0 0 .5px rgba(0,0,0,.14);
+  --font:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#000000; --card:#1C1C1E; --fg:#F2F2F7; --sec:#98989F; --line:#3A3A3C; --fill:#2C2C2E;
+  --tint:#12305A; --accent:#4C9BFF; --on-accent:#001B3D; --btn:#3A3A3C; --warn:#FF9F0A; --ok:#30D158;
+  --shadow:0 6px 20px rgba(0,0,0,.6),0 0 0 .5px rgba(255,255,255,.16); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#000000; --card:#1C1C1E; --fg:#F2F2F7; --sec:#98989F; --line:#3A3A3C; --fill:#2C2C2E;
+  --tint:#12305A; --accent:#4C9BFF; --on-accent:#001B3D; --btn:#3A3A3C; --warn:#FF9F0A; --ok:#30D158;
+  --shadow:0 6px 20px rgba(0,0,0,.6),0 0 0 .5px rgba(255,255,255,.16); color-scheme:dark}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.4;
+  padding-block:20px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#page{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+h1{font-size:24px;line-height:1.2;margin:0;text-wrap:balance}
+.sec{font-size:13px;color:var(--sec)}
+.t{font-size:15px;font-weight:600}
+.card{background:var(--card);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.head{font-size:13px;color:var(--sec);margin:8px 2px -4px}
+.status{flex-direction:row;align-items:center;gap:8px;flex-wrap:wrap}
+.steps{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px}.steps span+span::before{content:'›';margin-right:6px;font-weight:400;color:var(--sec)}.steps .now{color:var(--fg);font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--accent);flex:none}.dot.w{background:var(--warn)}.dot.g{background:var(--ok)}
+.tick{color:var(--ok);font-weight:600}
+.req{font-size:13px;font-weight:600;color:var(--accent)}
+.q{font-style:italic}
+.card ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.runs{list-style:none;padding-left:0!important}.runs li::before{content:'\2013  ';color:var(--sec)}.runs li.ran::before{content:'\2713  ';color:var(--ok)}
+li a{color:var(--accent);text-decoration:none}li a:hover{text-decoration:underline}
+.kind{align-self:flex-start;text-decoration:none;font-size:13px}a.kind:hover{text-decoration:underline}
+.src{background:none;border:0;padding:0;font-family:inherit;font-size:13px;text-align:left;cursor:pointer;align-self:flex-start}.src::after{content:' ▸';font-weight:400}.src[aria-expanded=true]::after{content:' ▾'}
+.row{display:flex;gap:12px;justify-content:space-between;align-items:baseline}
+.row>:first-child{min-width:0}.row>b{font-weight:600;text-align:right;flex:none;max-width:48%}
+.plan{border:1px dashed var(--line);border-radius:8px;padding:7px 10px;color:var(--sec)}
+.proof{background:var(--fill);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.fold{align-self:flex-start;font:inherit;font-size:13px;font-weight:500;color:var(--accent);background:none;border:0;padding:2px 0;cursor:pointer}
+.slot{overflow-x:auto;font-size:13px;min-width:0}
+.slot img{display:block;border-radius:8px;border:1px solid var(--line)}
+.slot pre,.slot code{font-family:ui-monospace,"SF Mono",Menlo,monospace;font-size:12px}
+.slot pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.slot table{border-collapse:collapse;width:100%}.slot td,.slot th{text-align:left;padding:4px 8px 4px 0;border-top:1px solid var(--line);vertical-align:top}
+.slot th{font-weight:600;border-top:0}
+[data-a]{border-radius:12px;scroll-margin:90px}
+.hl{box-shadow:0 0 0 2px var(--accent)}
+#doc.hl{border-radius:14px;box-shadow:0 0 0 2px var(--accent),0 0 0 8px var(--bg)}
+#doc{display:flex;flex-direction:column;gap:10px}
+.has{cursor:pointer}
+.note{background:var(--card);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--shadow);margin:0 0 4px 20px;min-width:0}
+#top .note{margin-left:0}
+.nh{display:flex;align-items:flex-start;gap:6px}.nh .t{flex:1;min-width:0}
+.ct{font-size:13px;color:var(--sec);white-space:nowrap;line-height:28px}
+.car{font:inherit;width:28px;height:28px;border:0;background:none;border-radius:8px;display:grid;place-items:center;cursor:pointer;color:var(--fg);flex:none}
+.car:disabled{color:var(--line);cursor:default}
+.arow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ch{font:inherit;font-size:14px;font-weight:500;border:0;border-radius:9px;padding:7px 14px;background:var(--btn);color:var(--fg);cursor:pointer;text-align:left}
+.ch.on{background:var(--accent);color:var(--on-accent)}
+.ch.q2{background:none;color:var(--accent);padding:7px 4px}.ch.q2.on{background:var(--accent);color:var(--on-accent);padding:7px 14px}
+.sg{font-size:12px;font-weight:400;color:var(--sec);margin-left:6px}.ch.on .sg{color:inherit;opacity:.8}
+textarea{font:inherit;font-size:14px;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:var(--card);color:var(--fg);resize:vertical;min-height:40px}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#tab,#panel{position:fixed;right:0;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:5}
+#tab{font:inherit;font-weight:600;border:0;background:var(--card);color:var(--fg);border-radius:10px 0 0 10px;padding:9px calc(11px + env(safe-area-inset-right,0px)) 9px 11px;box-shadow:var(--shadow);cursor:pointer;display:flex;gap:6px}
+#panel{right:calc(8px + env(safe-area-inset-right,0px));width:min(260px,76vw);max-height:70vh;overflow:auto;background:var(--card);border-radius:12px;padding:8px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:2px}
+#panel .x{align-self:flex-end;width:28px;height:28px;border:0;border-radius:8px;background:var(--fill);color:var(--fg);font:inherit;font-weight:600;cursor:pointer}
+.pr{font:inherit;text-align:left;border:0;background:none;color:var(--fg);border-radius:8px;padding:7px 8px;cursor:pointer;display:flex;flex-direction:column;gap:1px}
+.pr.on{background:var(--tint)}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+</style>
+<div id="page"></div>
+<button id="tab" hidden></button>
+<aside id="panel" hidden></aside>
+<script type="application/json" id="data">__DATA__</script>
+<script type="application/json" id="tpl">__TPL__</script>
+<script>
+(function(){
+const D=JSON.parse(document.getElementById('data').textContent);
+const T=JSON.parse(document.getElementById('tpl').textContent)||{};
+const REASON={'changes-what-you-asked':'It changes what you asked for','only-you-can-judge':'Only you can judge','usual-for-this-kind':'Usual for this kind of task','you-asked':'You asked','cant-be-checked':"Checks can't cover it",'changes-saved-routine':'It changes a saved routine'};
+const FU='__followup';
+function h(tag,a){const e=document.createElement(tag);if(a)for(const k in a){if(k==='text')e.textContent=a[k];else if(k==='on')for(const ev in a.on)e.addEventListener(ev,a.on[ev]);else if(a[k]!==false&&a[k]!=null)e.setAttribute(k,a[k]===true?'':a[k]);}
+  for(let i=2;i<arguments.length;i++){const c=arguments[i];if(c==null||c===false)continue;(Array.isArray(c)?c:[c]).forEach(x=>x!=null&&x!==false&&e.append(x));}return e;}
+const plural=(n,w)=>n+' '+w+(n===1?'':'s');
+
+// ---- everything below is derived; the agent fills none of it ----
+const items=D.must_work||[], proofs=items.map(i=>!!i.proof), REF=!!D.sections; // REF: the page of a kind of task, lists only
+const stage=REF?'ref':proofs.length&&proofs.every(Boolean)?'done':proofs.some(Boolean)?'working':'plan';
+const notes=(D.notes||[]).map(n=>Object.assign({},n,{why:REASON[n.reason]+(n.detail?': '+n.detail.charAt(0).toLowerCase()+n.detail.slice(1):'.')}));
+if(stage==='plan')notes.push({id:'gate',gate:true,anchor:['plan'],ask:'Start the work?',why:'Nothing is changed until you have seen the plan.',options:['Go']});
+if(stage==='done'){const b=(D.beyond||[]).length,c=(D.cant_check||[]).length,parts=[];
+  if(b)parts.push(plural(b,'change')+' beyond the ticket');if(c)parts.push(plural(c,'thing')+" couldn't be checked");
+  notes.push({id:'gate',gate:true,anchor:['plan'],ask:(items.length===1?'The item is':'All '+items.length+' items are')+' done. Accept?',why:parts.length?'Worth a look: '+parts.join(', and ')+'.':'Every item has proof.',options:['Accept']});}
+
+// ---- answers: remembered here, and written where the agent can read them ----
+const STATES=['Plan','Working','Review','Accepted'];
+const KEY='plan-proof:'+D.id; let A={};
+try{A=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+for(const k in A){const n=notes.find(x=>x.id===k);if(!n||A[k].ask!==n.ask)delete A[k];} // an answer to an older question is dropped
+const dbp=(window.claude&&window.claude.use)?window.claude.use('db').catch(()=>null):Promise.resolve(null);
+function save(id){try{localStorage.setItem(KEY,JSON.stringify(A))}catch(e){}
+  dbp.then(db=>{if(!db)return;const a=A[id],n=notes.find(x=>x.id===id),ref=db.doc('answers/'+id);
+    (a?ref.set({ask:n.ask,pick:a.pick===FU?'Needs follow-up':a.pick,note:a.note||'',at:new Date().toISOString()}):ref.delete()).catch(()=>{});});}
+const answered=n=>!!(A[n.id]&&A[n.id].pick);
+const label=a=>(a.pick===FU?'Needs follow-up':a.pick)+(a.note?' · note':'');
+
+let active=Math.max(0,notes.findIndex(n=>!answered(n)));
+const openFolds=new Set(), wantNote=new Set(); let timer;
+
+function fold(key,view){ if(!view)return null;
+  const open=openFolds.has(key), slot=h('div',{class:'slot',style:view.height?'min-height:'+view.height+'px':null}); if(open)slot.innerHTML=view.html; // the agent's own HTML, linted before publish
+  return [h('button',{class:'fold',type:'button','aria-expanded':String(open),text:(open?'▾ ':'▸ ')+view.label,on:{click:e=>{e.stopPropagation();open?openFolds.delete(key):openFolds.add(key);draw();}}}),open?slot:null];}
+function proofBox(key,p){return h('div',{class:'proof'},h('span',null,h('span',{class:'sec',text:'Proof · '}),p.text),fold(key,p.view));}
+
+function drawNote(n,i){
+  const a=A[n.id]||{}, many=notes.length>1;
+  const car=(d,dir,off)=>{const b=h('button',{class:'car',type:'button','aria-label':dir<0?'Previous':'Next',disabled:off,on:{click:()=>go(i+dir)}});
+    b.innerHTML='<svg width="12" height="12" viewBox="0 0 10 10" aria-hidden="true"><path d="'+d+'" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';return b;};
+  const pick=v=>{if(a.pick===v){delete A[n.id];wantNote.delete(n.id);}else A[n.id]={pick:v,note:a.note||'',ask:n.ask};save(n.id);draw();};
+  const showField=a.pick===FU||(a.pick&&(a.note||wantNote.has(n.id)));
+  return h('div',{class:'note',id:'n-'+n.id},
+    h('div',{class:'nh'},h('span',{class:'t',text:n.ask}),many&&h('span',{class:'ct',text:(i+1)+' of '+notes.length}),many&&car('M2 6.5 5 3.5 8 6.5',-1,i===0),many&&car('M2 3.5 5 6.5 8 3.5',1,i===notes.length-1)),
+    h('span',{class:'sec',text:n.why}),
+    n.pick_why&&h('span',{class:'sec',text:'Suggested: '+n.pick_why}),
+    fold('note:'+n.id,n.view),
+    h('div',{class:'arow'},
+      n.options.map((o,k)=>h('button',{class:'ch'+(a.pick===o?' on':''),type:'button','aria-pressed':String(a.pick===o),on:{click:()=>pick(o)}},o,(k===0&&!n.gate&&n.options.length>1)&&h('span',{class:'sg',text:'suggested'}))),
+      h('button',{class:'ch q2'+(a.pick===FU?' on':''),type:'button','aria-pressed':String(a.pick===FU),text:'Needs follow-up',on:{click:()=>pick(FU)}})),
+    showField?(()=>{const t=h('textarea',{id:'note-'+n.id,rows:'2',placeholder:a.pick===FU?'What should change? (optional)':'Add a note','aria-label':'Note',on:{input:e=>{A[n.id].note=e.target.value;clearTimeout(timer);timer=setTimeout(()=>{save(n.id);drawSide();},500);},change:()=>{clearTimeout(timer);save(n.id);}}});t.value=a.note||'';return t;})()
+      :(a.pick?h('button',{class:'fold',type:'button',text:'Add a note',on:{click:()=>{wantNote.add(n.id);draw();const t=document.getElementById('note-'+n.id);t&&t.focus();}}}):null));
+}
+
+function draw(){
+  const page=document.getElementById('page'), keep=document.activeElement&&document.activeElement.id, y=window.scrollY;
+  const u=notes.filter(n=>!answered(n)).length, cur=notes[active];
+  const hot=a=>cur&&cur.anchor.indexOf(a)>=0, has=a=>notes.findIndex(n=>n.anchor.indexOf(a)>=0);
+  const A2=(a,cls,kids)=>{const i=has(a);return h('div',{class:cls+(hot(a)?' hl':'')+(i>=0?' has':''),'data-a':a,on:i>=0?{click:e=>{if(!e.target.closest('button,textarea,a'))go(i,true);}}:null},kids);};
+  const after=a=>notes.map((n,i)=>(i===active&&n.anchor[n.anchor.length-1]===a)?drawNote(n,i):null);
+  const done=proofs.filter(Boolean).length, st=!notes.length?['',REF?'Nothing needed from you.':done+' of '+items.length+' proven so far. Nothing needed from you.']:u?['w',plural(u,'thing')+' need'+(u===1?'s':'')+' you']:['g','All answered. Ask the agent in the terminal to pick them up.'];
+  const si=stage==='plan'?0:stage==='working'?1:(A.gate&&A.gate.pick==='Accept')?3:2;
+  const kname=T.name?T.name.charAt(0).toUpperCase()+T.name.slice(1):'';
+  const kind=(!kname||REF)?null:T.page_url?h('a',{class:'kind sec',id:'kind',href:T.page_url,target:'_blank',rel:'noopener',text:kname+' \u2197','aria-label':kname+': open what this kind of task comes with'}):h('span',{class:'kind sec',id:'kind',text:kname});
+  const kids=[h('h1',{text:D.title}),h('span',{class:'sec',text:D.goal}),kind,
+    (REF&&!notes.length)?null:h('div',{class:'card status'},REF?null:h('span',{class:'steps sec'},STATES.map((s,i)=>h('span',{class:i===si?'now':'','aria-current':i===si?'step':null,text:s}))),h('span',{class:'dot '+st[0]}),h('span',{class:'t',text:st[1]})),
+    h('div',{id:'top'},after('plan'))];
+  const doc=h('div',{id:'doc',class:hot('plan')?'hl':''});
+  const list=xs=>h('ul',null,xs.map(x=>typeof x==='string'?h('li',{text:x}):h('li',null,x.url?h('a',{href:x.url,target:'_blank',rel:'noopener',text:x.text}):x.text,x.sub&&h('span',{class:'sec',text:' \u00B7 '+x.sub}))));
+  (D.sections||[]).forEach((s,i)=>{const a='sections.'+i;doc.append(h('div',{class:'head',text:s.head}));doc.append(A2(a,'card',[s.sub&&h('span',{class:'sec',text:s.sub}),list(s.items)]));after(a).forEach(x=>x&&doc.append(x));});
+  if(!REF)doc.append(h('div',{class:'head',text:'What must work'}));
+  items.forEach((it,i)=>{const a='must_work.'+i;
+    doc.append(A2(a,'card',[h('button',{class:'src '+(it.quote?'req':'sec'),type:'button','aria-expanded':String(openFolds.has('src:'+a)),text:it.quote?'Requested by you':'Inferred by the agent',on:{click:e=>{e.stopPropagation();openFolds.has('src:'+a)?openFolds.delete('src:'+a):openFolds.add('src:'+a);draw();}}}),h('span',{class:'t'},(i+1)+' · '+it.text,(stage==='working'&&it.proof)&&h('span',{class:'tick',text:'  ✓ proven'})),
+      it.detail&&h('span',{class:'dt',text:it.detail}),
+      openFolds.has('src:'+a)&&(it.quote?h('span',{class:'q',text:'“'+it.quote+'”'}):h('span',{class:'q sec',text:it.why})),
+      it.proof?proofBox(a,it.proof):h('div',{class:'plan',text:'Proof planned · '+it.proof_plan})]));
+    after(a).forEach(x=>x&&doc.append(x));});
+  const extra=(name,key,usual)=>{const mine=D[key]||[], tl=(stage==='plan'&&T[key])||[]; if(!mine.length&&!tl.length)return;
+    doc.append(h('div',{class:'head',text:name}));
+    mine.forEach((x,i)=>{const a=key+'.'+i;doc.append(A2(a,'card',[h('span',{text:x.text}),h('span',{class:'sec',text:x.why}),x.proof&&proofBox(a,x.proof)]));after(a).forEach(n=>n&&doc.append(n));});
+    if(tl.length)doc.append(h('div',{class:'card'},h('span',{class:'sec',text:usual}),tl.map(r=>h('div',{class:'row'},h('span',{text:r.when}),h('b',{text:r.then})))));};
+  extra('Beyond the ticket','beyond','Usual for a '+T.name+'. Go agrees to these; the work does not stop to ask.');
+  extra('Out of scope','out_of_scope','Usual for a '+T.name+'.');
+  if((D.assumed||[]).length){doc.append(h('div',{class:'head',text:'Assumed, not asked'}));doc.append(h('div',{class:'card',id:'assumed'},list(D.assumed)));}
+  if((D.cant_check||[]).length){doc.append(h('div',{class:'head',text:"Couldn't check"}));doc.append(h('div',{class:'card'},list(D.cant_check)));}
+  const SS=T.stamps||{}, stamped=x=>SS[x]&&SS[x].state!=='not run';   // stamps come from the script: which version each check ran on
+  const ok=x=>SS[x]?(SS[x].state==='current'||SS[x].state==='carried'):false;
+  const line=(x,legacy)=>{const s=SS[x];if(!s||s.state==='not run')return x+(legacy?'':' · not yet');
+    return x+' · '+(s.state==='current'?'checked on this version':s.state==='carried'?'checked on v'+s.v+', still holds: '+s.why:'checked on v'+s.v+', '+s.behind+' version'+(s.behind===1?'':'s')+' behind');};
+  const checks=(key,names,head,legacyRan,future)=>{const n=names.filter(x=>ok(x)||(!stamped(x)&&legacyRan.has(x))).length,open=openFolds.has(key),stale=names.filter(x=>SS[x]&&SS[x].state==='behind').length;
+    const label=future?names.length+' '+head+(names.length===1?'':'s')+' will run on the work':(n===names.length?names.length+' '+head+(names.length===1?'':'s')+' current':n+' of '+names.length+' '+head+'s current')+(stale?' · '+stale+' behind':'')+(T.version?' · page v'+T.version:'');
+    doc.append(h('div',{class:'card',id:key},h('button',{class:'fold',type:'button','aria-expanded':String(open),text:(open?'▾ ':'▸ ')+label,on:{click:()=>{open?openFolds.delete(key):openFolds.add(key);draw();}}}),
+      open?h('ul',{class:'runs'},names.map(x=>h('li',{class:(ok(x)||(!stamped(x)&&legacyRan.has(x)))?'ran':'',text:future?x+((T.pack_where||{})[x]?' · rule pack: '+T.pack_where[x]:''):(!stamped(x)&&legacyRan.has(x))?x:line(x)+((T.pack_where||{})[x]?' · rule pack: '+T.pack_where[x]:'')}))):null));};
+  if(stage==='plan'&&(T.plan_routine||[]).length)checks('planroutine',T.plan_routine,'plan check',new Set(),false);   // each stage has its own routine checks
+  if((T.routine||[]).length)checks('routine',T.routine,'routine check',new Set(D.routine_run||[]),stage==='plan');
+  kids.push(doc); page.replaceChildren.apply(page,kids.filter(Boolean));
+  drawSide(); window.scrollTo(0,y);
+  if(keep){const e=document.getElementById(keep);if(e){e.focus();if(e.setSelectionRange)e.setSelectionRange(e.value.length,e.value.length);}}
+}
+let panelOpen=false;
+function drawSide(){
+  const tab=document.getElementById('tab'), panel=document.getElementById('panel'), u=notes.filter(n=>!answered(n)).length;
+  tab.hidden=panelOpen||notes.length<2; panel.hidden=!panelOpen||notes.length<2;
+  tab.replaceChildren(h('span',{text:'‹'}),h('span',{text:String(u)})); tab.setAttribute('aria-label','Show the list. '+u+' need you'); tab.onclick=()=>{panelOpen=true;drawSide();};
+  panel.replaceChildren(h('button',{class:'x',type:'button','aria-label':'Hide the list',text:'›',on:{click:()=>{panelOpen=false;drawSide();}}}),
+    ...notes.map((n,i)=>h('button',{class:'pr'+(i===active?' on':''),type:'button',on:{click:()=>go(i,true)}},h('span',{text:n.ask}),answered(n)&&h('span',{class:'sec',text:'✓ '+label(A[n.id])}))));
+}
+function go(i,quiet){ if(i<0||i>=notes.length)return; active=i; draw();
+  const n=document.getElementById('n-'+notes[i].id); if(n)n.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
+window.__pp={proven:proofs.filter(Boolean).length,notes:notes,answers:()=>A,go:go,stage:stage};
+draw();
+})();
+</script>
